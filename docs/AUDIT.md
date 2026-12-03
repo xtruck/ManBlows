@@ -243,3 +243,27 @@ Lighthouse, mobile profile, same sandbox as section 5 (compare between runs, not
 
 LCP is still held back by the intro (FE-01) on every page; the remaining big wins are the custom domain (real caching
 and compression control) and the JavaScript payload (about 355-410 KB unused per page).
+
+### 7.6 Update of 3 December 2026
+
+Context: the owner's pull request #17 (new Photo and Design pages, a hero per craft, a longer intro and a new page
+transition) had never been merged, so none of it was online. Reviewing it before publishing found:
+
+| ID | Severity | Problem | Fix | Verified |
+| --- | --- | --- | --- | --- |
+| F3-01 | **High** | **The build was blocked**: Next.js 16.4.3 now has known vulnerabilities (1 critical, 1 high, 1 moderate: `npm audit`, and `next build` refuses to run), so no deploy could succeed on `main`. | Next 16.5.0, React 19.3.1, `eslint-config-next` 16.5.0; `npm audit fix` for the two dev-tool advisories (`cross-spawn`, `minimatch`). | `npm audit`: 0; lint, types, 25 Worker tests, build, smoke test (70 views) and axe (15 views, 0 violations) pass. |
+| F3-02 | Medium | `/photo/`: the yellow italic word in the title was 1.35:1 on cream (axe serious). | Yellow only on the dark Video hero. | axe: 0. |
+| F3-03 | Low | `/films/` scene buttons: visible number "01" was not in the accessible name ("Scène 1"). | The name starts with the visible number. | axe: 0. |
+
+Done from the list above:
+
+| Item | What changed | Result |
+| --- | --- | --- |
+| F2-07 film loops | `scripts/reencode-loops.mjs`: H.264 main, at most 30 fps, no audio, fast start, CRF 31, slow preset (a file is replaced only if the new one is smaller). | 20 loops: 16.3 MB to 8.8 MB (-46%); durations unchanged (the loops still join); a worst-case frame compared with the original looks the same. |
+| /films/ video weight | The video hero asked for the whole file (`preload="auto"`, up to 11 MB) although a scene plays 9 s. It now loads metadata only; the files start with their index (checked), so playback starts without the rest. | Opening /films/ no longer downloads whole films. |
+| BE-10 privacy | The assistant's note now says answers come from an AI (Cloudflare) and that EGC Studio does not keep the text of messages (true of the Worker: it stores nothing and logs only an anonymous topic and outcome). | FR and EN. Wording to be confirmed by the owner. |
+| F2-08 share previews | Every inner page has its own preview card: title (French and English when they differ), both descriptions, its own address and its own 1200 x 630 picture (`public/og/<page>.jpg`, 36-86 KB each, built by `scripts/make-og.mjs`). The layout's card used to be reused everywhere, because a page that sets `openGraph` replaces the layout's. Search engines also get the studio's four services, logo and languages in the structured data. | Checked in the built HTML of every page (title, address, image, canonical). |
+
+Still open: the owner's 9 new photos (need the original files), FE-04/BE-06/BE-07 (custom domain), the full-size
+films of the video hero (4 files of 6-11 MB, chosen for sharpness; not re-encoded), F2-09 (English URLs).
+

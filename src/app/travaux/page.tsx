@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { dict } from "@/i18n/dict";
+import { pageMetadata } from "@/lib/meta";
 import { Work } from "@/components/Work";
 import { WorkTunnel } from "@/components/WorkTunnel";
 import { CtaBand } from "@/components/CtaBand";
 
-export const metadata: Metadata = { title: dict.fr.meta.pages.work.title, description: dict.fr.meta.pages.work.description };
+export const metadata: Metadata = pageMetadata("work");
 
 export default function WorkPage() {
   return (

@@ -88,10 +88,24 @@ const bootScript = `(function(){var q=false;try{var c=navigator.connection;q=!!(
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "ProfessionalService",
+  "@id": `${siteUrl}#studio`,
   name: "EGC Studio",
   description,
   url: siteUrl,
   image: `${siteUrl}og.png`,
+  logo: `${siteUrl}logo-256.png`,
+  inLanguage: ["fr", "en"],
+  // The four crafts, as search engines list a studio's services (no prices: Egu sets them in his quote)
+  hasOfferCatalog: {
+    "@type": "OfferCatalog",
+    name: "Services",
+    itemListElement: [
+      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Photographie", alternateName: "Photography", url: `${siteUrl}photo/` } },
+      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Vidéographie", alternateName: "Videography", url: `${siteUrl}films/` } },
+      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Design graphique", alternateName: "Graphic design", url: `${siteUrl}design/` } },
+      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Création de sites web", alternateName: "Web design", url: `${siteUrl}web/` } },
+    ],
+  },
   email: "vegcstudio@gmail.com",
   telephone: "+2250160668682",
   areaServed: "Abidjan, Côte d'Ivoire",
