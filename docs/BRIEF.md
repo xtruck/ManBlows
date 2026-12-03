@@ -488,3 +488,5 @@ Rapport complet : `docs/AUDIT.md` (méthode, 24 constats corrigés, constats ouv
 - Menu mobile : « Travaux » devient « Tous les travaux », séparé des quatre métiers.
 
 - Assistant refait (04/12) : en-tête dégradé et point « en ligne », bulles plus soignées, bouton d'envoi jaune ; dictée vocale (micro) là où le navigateur la propose ; bouton « Copier la demande » ; ouvert depuis une page Photo, Films, Design ou Web, il a déjà le bon service choisi.
+
+- Assistant (04/12, suite) : « Idées rapides » selon la page (un clic sur « Mariage » passe directement à la date), bouton « Réessayer » si l'IA ne répond pas, adresses web cliquables dans les réponses.

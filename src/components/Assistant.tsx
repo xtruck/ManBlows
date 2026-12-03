@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { useLang } from "./LangProvider";
 import { Avatar, Icon, Progress, RequestCard, TypingDots, type IconName, type RequestSection } from "./assistant/parts";
@@ -129,6 +129,23 @@ const norm = (v: string) => v.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCa
  * On phones it is a bottom sheet over a dimmed page (focus stays inside); on larger screens a
  * floating card beside the page. A human is always one tap away ("Écrire à Egu").
  */
+/** Web addresses in a message become links (the AI sometimes points to a page or to WhatsApp). */
+function linkify(text: string): ReactNode[] {
+  return text.split(/(https?:\/\/[^\s]+)/g).map((part, i) => {
+    if (i % 2 === 0) return part;
+    const url = part.replace(/[.,;:!?)»]+$/, "");
+    const rest = part.slice(url.length);
+    return (
+      <span key={i}>
+        <a href={url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:opacity-70">
+          {url.replace(/^https?:\/\/(www\.)?/, "")}
+        </a>
+        {rest}
+      </span>
+    );
+  });
+}
+
 export function Assistant() {
   const { t, lang } = useLang();
   const a = t.assistant;
@@ -145,6 +162,7 @@ export function Assistant() {
   const [input, setInput] = useState("");
   const [shownLang, setShownLang] = useState(lang);
   const [asking, setAsking] = useState(false);
+  const [retryQ, setRetryQ] = useState<string | null>(null); // the question the AI could not answer, to try again
   const [aiHistory, setAiHistory] = useState<AiMsg[]>([]);
   const rid = useRef(0); // identifies the latest AI request, so a late answer never lands after a restart
   const list = useRef<HTMLDivElement>(null);
@@ -189,6 +207,7 @@ export function Assistant() {
     setMode("service");
     setInput("");
     setAiHistory([]);
+    setRetryQ(null);
     rid.current++;
     setAsking(false);
     setShownLang(lang);
@@ -317,6 +336,7 @@ export function Assistant() {
     const v = value.trim();
     if (!v || asking || !AI_URL) return;
     const id = ++rid.current;
+    setRetryQ(null);
     let history: AiMsg[] = [...aiHistory, { role: "user" as const, content: v }].slice(-5);
     while (history.length > 1 && history[0].role === "assistant") history = history.slice(1);
     setMsgs((m) => [...m, { from: "me", text: v }, { from: "bot", text: "" }]);
@@ -371,6 +391,7 @@ export function Assistant() {
       setAiHistory([...history, { role: "assistant" as const, content: reply }].slice(-5));
     } catch {
       show(a.aiError);
+      if (rid.current === id) setRetryQ(v);
     } finally {
       if (rid.current === id) setAsking(false);
     }
@@ -588,7 +609,7 @@ export function Assistant() {
                         bot ? `bg-white text-ink shadow-sm ring-1 ring-ink/5 ${firstOfRun ? "rounded-bl-md" : ""}` : "rounded-br-md bg-gradient-to-br from-ink to-graphite text-paper shadow-md"
                       }`}
                     >
-                      {m.text || <TypingDots label={a.typing} />}
+                      {m.text ? linkify(m.text) : <TypingDots label={a.typing} />}
                     </p>
                   </div>
                 );
@@ -608,6 +629,21 @@ export function Assistant() {
                       </span>
                       <Icon name="chevron" className="size-4 shrink-0 text-ink/60" />
                     </button>
+                  )}
+                  {services.length === 1 && (
+                    <section aria-label={a.quickIdeas} className="space-y-2">
+                      <p className={label}>{a.quickIdeas}</p>
+                      <div className="flex flex-wrap gap-2">
+                        {a.kinds
+                          .filter((k) => (k.for as readonly string[]).includes(services[0]))
+                          .slice(0, 5)
+                          .map((k) => (
+                            <button key={k.label} type="button" disabled={asking} onClick={() => startPlan(`${serviceLabel(services[0])} · ${k.label}`, services, { ...answers, kind: k.label })} className={chip}>
+                              {k.label}
+                            </button>
+                          ))}
+                      </div>
+                    </section>
                   )}
                   <section aria-label={a.groupRequest} className="space-y-2">
                     <p className={label}>
@@ -681,6 +717,12 @@ export function Assistant() {
                     <Icon name="chevron" className="size-4" />
                   </button>
                   <span className="basis-full" aria-hidden />
+                  {retryQ && !asking && (
+                    <button type="button" onClick={() => { const q = retryQ; setMsgs((m) => m.slice(0, -2)); askAi(q); }} className={`${chip} flex items-center gap-1.5 !bg-brand font-semibold !ring-0`}>
+                      <Icon name="restart" className="size-4" />
+                      {a.retry}
+                    </button>
+                  )}
                   {AI_URL && (
                     <button type="button" disabled={asking} onClick={() => say(a.describeCta, a.describeAsk, "describe")} className={`${chip} flex items-center gap-1.5`}>
                       <Icon name="sparkle" className="size-4" />
