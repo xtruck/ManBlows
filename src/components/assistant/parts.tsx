@@ -46,6 +46,18 @@ const paths = {
     </>
   ),
   close: <path d="M6 6l12 12M18 6L6 18" />,
+  mic: (
+    <>
+      <rect x="9" y="3.5" width="6" height="11" rx="3" />
+      <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5" />
+    </>
+  ),
+  copy: (
+    <>
+      <rect x="8.5" y="8.5" width="11" height="11" rx="2" />
+      <path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5" />
+    </>
+  ),
   chevron: <path d="M9.5 6l6 6-6 6" />,
   chat: <path d="M4 5h16v11H9l-5 4z" />,
   check: <path d="M5.5 12.5l4 4 9-9.5" />,
@@ -78,11 +90,12 @@ export function Avatar({ size = "md" }: { size?: "sm" | "md" }) {
   return (
     <span
       aria-hidden
-      className={`flex shrink-0 items-center justify-center rounded-full bg-brand font-display font-bold text-ink ${
+      className={`relative flex shrink-0 items-center justify-center rounded-full bg-brand font-display font-bold text-ink ${
         size === "md" ? "size-10 text-xs ring-2 ring-paper/15" : "size-6 text-[8px]"
       }`}
     >
       EGC
+      {size === "md" && <span className="assistant-online absolute -right-0.5 -bottom-0.5 size-3 rounded-full bg-[#25d366] ring-2 ring-ink" />}
     </span>
   );
 }

@@ -1105,6 +1105,26 @@ html[data-motion="gentle"] .showcase-tilt {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
 }
+.assistant-online {
+  animation: assistant-online 2.4s ease-out infinite;
+}
+@keyframes assistant-online {
+  0% { box-shadow: 0 0 0 0 rgb(37 211 102 / 0.6); }
+  70%, 100% { box-shadow: 0 0 0 7px rgb(37 211 102 / 0); }
+}
+.assistant-mic-on {
+  animation: assistant-mic 1.2s ease-in-out infinite;
+}
+@keyframes assistant-mic {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(255 196 0 / 0.55); }
+  50% { box-shadow: 0 0 0 8px rgb(255 196 0 / 0); }
+}
+.assistant-head {
+  background:
+    radial-gradient(120% 140% at 100% -20%, rgb(255 196 0 / 0.32), transparent 55%),
+    radial-gradient(90% 120% at -10% 120%, rgb(255 196 0 / 0.14), transparent 60%),
+    var(--ink);
+}
 .assistant-dot {
   animation: assistant-dot 1.1s ease-in-out infinite;
 }
@@ -1116,12 +1136,16 @@ html[data-motion="gentle"] .showcase-tilt {
 }
 html[data-motion="gentle"] .assistant-panel,
 html[data-motion="gentle"] .assistant-msg,
+html[data-motion="gentle"] .assistant-online,
+html[data-motion="gentle"] .assistant-mic-on,
 html[data-motion="gentle"] .assistant-dot {
   animation: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .assistant-panel,
   .assistant-msg,
+  .assistant-online,
+  .assistant-mic-on,
   .assistant-dot {
     animation: none;
   }

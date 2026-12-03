@@ -486,3 +486,5 @@ Rapport complet : `docs/AUDIT.md` (méthode, 24 constats corrigés, constats ouv
 - Page Web : nouveau composeur de site (type + options) dont le brouillon part dans la demande de l'assistant.
 - Les 9 nouvelles photos passent en tête du prisme de l'accueil et de la planche de la page Photo.
 - Menu mobile : « Travaux » devient « Tous les travaux », séparé des quatre métiers.
+
+- Assistant refait (04/12) : en-tête dégradé et point « en ligne », bulles plus soignées, bouton d'envoi jaune ; dictée vocale (micro) là où le navigateur la propose ; bouton « Copier la demande » ; ouvert depuis une page Photo, Films, Design ou Web, il a déjà le bon service choisi.

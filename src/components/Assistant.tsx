@@ -100,6 +100,8 @@ type ApiBrief = {
 // The prompt above the button: "Want to talk about your project?" It pops up, stays a few seconds, goes back to
 // the button, and returns every 10 s, a few times per visit. The Web and Contact pages get their own wording.
 const TEASER_PAGES: Record<string, "web" | "contact"> = { "/web/": "web", "/contact/": "contact" };
+// Opened from the button on a craft page: that service is already chosen
+const PAGE_SERVICE: Record<string, ServiceKey> = { "/photo/": "photo", "/films/": "video", "/design/": "design", "/web/": "web" };
 const TEASER_FIRST_MS = 6_000; // after the intro
 const TEASER_FOR_MS = 5_000; // visible
 const TEASER_EVERY_MS = 10_000; // from one appearance to the next
@@ -198,7 +200,7 @@ export function Assistant() {
       if (toggle && open) return setOpen(false);
       opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       if (service && SERVICE_KEYS.includes(service)) reset(service);
-      else if (msgs.length === 0 || shownLang !== lang) reset();
+      else if (msgs.length === 0 || shownLang !== lang) reset(PAGE_SERVICE[pathname]);
       // A brief prepared on the page (the Web page's site builder) travels with the request
       if (preNote) {
         const text = preNote.slice(0, 400);
@@ -450,6 +452,48 @@ export function Assistant() {
 
   const waLink = `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(lines.join("\n"))}`;
   const humanLink = `https://wa.me/${contact.whatsapp}?text=${encodeURIComponent(a.humanMsg)}`;
+  // Copy the finished request (to paste into an email or another app)
+  const [copied, setCopied] = useState(false);
+  const copyRequest = async () => {
+    try {
+      await navigator.clipboard.writeText(lines.join("\n"));
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      // clipboard blocked: the WhatsApp button still works
+    }
+  };
+
+  // Dictation: where the browser offers speech recognition (Chrome, Edge, Safari), a microphone fills the field
+  type Recognition = { lang: string; interimResults: boolean; continuous: boolean; start(): void; stop(): void; onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null; onend: (() => void) | null; onerror: (() => void) | null };
+  // (this component only renders in the browser, see AssistantLazy: ssr is off)
+  const voiceOk = typeof window !== "undefined" && ("SpeechRecognition" in window || "webkitSpeechRecognition" in window);
+  const [listening, setListening] = useState(false);
+  const rec = useRef<Recognition | null>(null);
+  useEffect(() => () => rec.current?.stop(), []);
+  const toggleVoice = () => {
+    if (listening) return rec.current?.stop();
+    const w = window as unknown as { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition };
+    const Ctor = w.SpeechRecognition ?? w.webkitSpeechRecognition;
+    if (!Ctor) return;
+    const r = new Ctor();
+    r.lang = lang === "fr" ? "fr-FR" : "en-US";
+    r.interimResults = false;
+    r.continuous = false;
+    r.onresult = (e) => {
+      const said = Array.from(e.results as ArrayLike<ArrayLike<{ transcript: string }>>).map((x) => x[0].transcript).join(" ").trim();
+      if (said) setInput((v) => (v ? `${v} ${said}` : said));
+    };
+    r.onend = () => {
+      setListening(false);
+      field.current?.focus({ preventScroll: true });
+    };
+    r.onerror = () => setListening(false);
+    rec.current = r;
+    setListening(true);
+    r.start();
+  };
+
   const askStep = mode === "ask" && !!current;
   const aiStep = !!AI_URL && (mode === "service" || mode === "faq");
   const describeStep = !!AI_URL && mode === "describe";
@@ -503,7 +547,7 @@ export function Assistant() {
             tabIndex={-1}
             className="assistant-panel fixed inset-x-0 bottom-0 z-[61] flex h-[min(42rem,calc(100svh-2rem))] flex-col overflow-hidden rounded-t-3xl bg-paper text-ink shadow-2xl ring-1 shadow-black/50 ring-ink/10 outline-none md:inset-x-auto md:right-6 md:bottom-24 md:h-[min(44rem,calc(100svh-8rem))] md:w-[25rem] md:rounded-3xl"
           >
-            <header className="bg-ink px-4 pt-3.5 pb-3.5 text-paper">
+            <header className="assistant-head px-4 pt-3.5 pb-3.5 text-paper">
               <div className="flex items-center gap-3">
                 <Avatar />
                 <div className="min-w-0 flex-1">
@@ -541,7 +585,7 @@ export function Assistant() {
                     {bot && <span className="w-6 shrink-0">{firstOfRun && <Avatar size="sm" />}</span>}
                     <p
                       className={`max-w-[82%] rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-line ${
-                        bot ? `bg-white text-ink shadow-sm ring-1 ring-ink/5 ${firstOfRun ? "rounded-bl-md" : ""}` : "rounded-br-md bg-ink text-paper"
+                        bot ? `bg-white text-ink shadow-sm ring-1 ring-ink/5 ${firstOfRun ? "rounded-bl-md" : ""}` : "rounded-br-md bg-gradient-to-br from-ink to-graphite text-paper shadow-md"
                       }`}
                     >
                       {m.text || <TypingDots label={a.typing} />}
@@ -697,6 +741,10 @@ export function Assistant() {
                         <Icon name="whatsapp" className="size-5" />
                         {a.send}
                       </a>
+                      <button type="button" onClick={copyRequest} className="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-white text-sm font-medium text-ink shadow-sm ring-1 ring-ink/15 transition hover:ring-ink/40 active:scale-95">
+                        <Icon name={copied ? "check" : "copy"} className="size-[18px]" />
+                        <span aria-live="polite">{copied ? a.copied : a.copy}</span>
+                      </button>
                       <button type="button" className="w-full text-center text-xs text-muted underline-offset-4 hover:underline" onClick={() => reset()}>
                         {a.restart}
                       </button>
@@ -727,7 +775,12 @@ export function Assistant() {
                     disabled={asking}
                     className="h-11 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted/80 disabled:opacity-60"
                   />
-                  <button type="submit" disabled={asking || !(input.trim() || (askStep && sel.length > 0))} aria-label={a.submit} title={a.submit} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-ink text-paper transition active:scale-90 disabled:bg-ink/25">
+                  {voiceOk && (
+                    <button type="button" onClick={toggleVoice} aria-pressed={listening} aria-label={listening ? a.voiceStop : a.voice} title={listening ? a.voiceStop : a.voice} className={`flex size-9 shrink-0 items-center justify-center rounded-full transition active:scale-90 ${listening ? "assistant-mic-on bg-brand text-ink" : "text-ink/60 hover:bg-ink/5 hover:text-ink"}`}>
+                      <Icon name="mic" className="size-[18px]" />
+                    </button>
+                  )}
+                  <button type="submit" disabled={asking || !(input.trim() || (askStep && sel.length > 0))} aria-label={a.submit} title={a.submit} className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand text-ink shadow-sm transition active:scale-90 disabled:bg-ink/15 disabled:text-ink/40 disabled:shadow-none">
                     <Icon name="send" className="size-[18px]" />
                   </button>
                 </div>
