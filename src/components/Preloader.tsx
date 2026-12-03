@@ -54,6 +54,11 @@ export function Preloader() {
   useEffect(() => {
     const el = root.current;
     if (!el) return;
+    // A returning visitor: no intro at all (the cover is hidden by CSS, see data-intro="skip")
+    if (document.documentElement.dataset.intro === "skip") {
+      markIntroDone();
+      return;
+    }
     const reduced = motionMode() === "gentle";
 
     // The intro replays on a full load, so start at the top (phones restore the old position).
@@ -280,7 +285,7 @@ export function Preloader() {
   return (
     <>
       {/* The animation itself is decorative; this tells screen readers the site is loading. */}
-      <p role="status" className="sr-only">
+      <p role="status" data-pl-status className="sr-only">
         {t.a11y.loading}
       </p>
       <div ref={root} aria-hidden data-preloader className="pl fixed inset-0 z-[100] overflow-hidden text-ink">

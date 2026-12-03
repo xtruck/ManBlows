@@ -82,8 +82,9 @@ export const viewport: Viewport = { themeColor: "#ffc400" };
 // The Skip button works before the page's scripts have arrived (slow connections): a click lifts the
 // cover at once and leaves a flag that the intro reads when it starts.
 const skipScript = `document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("[data-pre-skip]");if(!b)return;window.__egcSkipEarly=true;var c=document.querySelector("[data-preloader]");if(c){c.style.transition="opacity .25s";c.style.opacity="0";c.style.pointerEvents="none"}b.style.display="none"},true)`;
+// The full intro plays on a visitor's first visit only (a returning visitor, within 30 days, goes straight to the page).
 // Tooling (scripts/smoke.mjs, make-web-shots.mjs) sets localStorage "egc-intro" to "quick" to skip it.
-const bootScript = `(function(){var q=false;try{var c=navigator.connection;q=!!(c&&c.saveData)}catch(e){}try{q=q||localStorage.getItem("egc-intro")==="quick"}catch(e){}if(q)document.documentElement.dataset.intro="quick"})()`;
+const bootScript = `(function(){var d=document.documentElement,q=false;try{var c=navigator.connection;q=!!(c&&c.saveData)}catch(e){}try{q=q||localStorage.getItem("egc-intro")==="quick"}catch(e){}if(q){d.dataset.intro="quick";return}try{var t=+localStorage.getItem("egc-intro-seen")||0;if(Date.now()-t<2592e6)d.dataset.intro="skip";else localStorage.setItem("egc-intro-seen",String(Date.now()))}catch(e){}})()`;
 
 const jsonLd = {
   "@context": "https://schema.org",

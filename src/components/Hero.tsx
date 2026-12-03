@@ -268,7 +268,7 @@ export function Hero() {
     if (!el || !st) return;
     // A full intro is about to play over the page: the prism is drawn right away underneath it
     // (its photo loads and paints early), then rises from below as the intro's curtain lifts.
-    const fullIntro = !gentle && document.documentElement.dataset.intro !== "quick" && !!document.querySelector("[data-preloader]");
+    const fullIntro = !gentle && document.documentElement.dataset.intro !== "quick" && document.documentElement.dataset.intro !== "skip" && !!document.querySelector("[data-preloader]");
     const ctx = gsap.context(() => {
       if (gentle) return;
       gsap.set("[data-hero-in]", { y: 28, autoAlpha: 0 });

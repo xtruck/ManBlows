@@ -373,6 +373,13 @@ html[data-intro="quick"] [data-preloader] > * {
   display: none;
 }
 
+/* A returning visitor (the boot script in layout.tsx sets data-intro="skip") goes straight to the page */
+html[data-intro="skip"] [data-preloader],
+html[data-intro="skip"] [data-pre-skip],
+html[data-intro="skip"] [data-pl-status] {
+  display: none !important;
+}
+
 /* ---------- Intro (components/Preloader.tsx) ---------- */
 /* Failsafe with no script involved: if the intro never finishes (script error, stalled timers),
    the cover and the Skip button fade away on their own. The Preloader unmounts long before this. */

@@ -493,3 +493,7 @@ Rapport complet : `docs/AUDIT.md` (méthode, 24 constats corrigés, constats ouv
 
 - Assistant (04/12, suite 2) : la conversation est gardée si la page est rechargée ; après la demande, le visiteur peut indiquer quand il est joignable pour un appel (matin, après-midi, soir, week-end), ajouté au message WhatsApp.
 - IA (worker) : consigne réécrite pour un conseiller professionnel (conseils concrets de photo, vidéo, design, web ; une question utile par réponse ; réponses jusqu'à 900 caractères), règles sur les prix et les disponibilités inchangées. **À redéployer depuis l'ordinateur** : `cd worker && npx wrangler deploy`, puis `node worker/eval.mjs <url du worker>`.
+
+- Intro (04/12) : elle ne joue plus qu'à la première visite (mémorisée 30 jours dans le navigateur) ; au rechargement ou sur une autre page, le visiteur arrive directement sur le site.
+- Message flottant de l'assistant : 3 apparitions par visite au lieu de 6.
+- Films complets : laissés tels quels (ils ne se téléchargent que si le visiteur lance la lecture, déjà en 720p à débit modeste) ; aucune perte de qualité.

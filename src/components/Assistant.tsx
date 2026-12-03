@@ -117,7 +117,7 @@ const PAGE_SERVICE: Record<string, ServiceKey> = { "/photo/": "photo", "/films/"
 const TEASER_FIRST_MS = 6_000; // after the intro
 const TEASER_FOR_MS = 5_000; // visible
 const TEASER_EVERY_MS = 10_000; // from one appearance to the next
-const TEASER_MAX = 6; // appearances per visit, so it never nags
+const TEASER_MAX = 3; // appearances per visit, so it never nags
 const TEASER_KEY = "egc-assistant-teaser";
 const norm = (v: string) => v.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 
