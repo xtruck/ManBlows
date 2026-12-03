@@ -79,10 +79,11 @@ function Actions({ service, cta, secondary, target, dark }: { service: Assistant
   );
 }
 
-function Title({ title, accent }: { title: string; accent: string }) {
+// The yellow accent is only readable on the dark hero (1.35:1 on cream), so light heroes keep it ink
+function Title({ title, accent, dark = false }: { title: string; accent: string; dark?: boolean }) {
   return (
     <h1 data-reveal className="mt-5 font-display text-[clamp(3rem,8.5vw,7.5rem)] leading-[0.9] font-semibold tracking-[-0.045em]">
-      {title} <span className="font-serif font-normal tracking-[-0.02em] text-brand italic">{accent}</span>
+      {title} <span className={`font-serif font-normal tracking-[-0.02em] italic ${dark ? "text-brand" : ""}`}>{accent}</span>
     </h1>
   );
 }
@@ -327,7 +328,7 @@ function VideoHero() {
             <p data-reveal className="font-mono text-xs tracking-[0.28em] text-paper/70 uppercase md:text-sm">
               {h.eyebrow}
             </p>
-            <Title title={h.title} accent={h.accent} />
+            <Title title={h.title} accent={h.accent} dark />
             <p data-reveal className="mt-7 max-w-[34rem] text-lg leading-relaxed text-paper/80 md:text-xl">
               {h.intro}
             </p>
@@ -358,7 +359,7 @@ function VideoHero() {
                   key={s.video}
                   type="button"
                   aria-pressed={n === i}
-                  aria-label={`${h.scene} ${n + 1}${s.title ? `, ${s.title[lang]}` : ""}`}
+                  aria-label={`${h.scene} ${pad(n + 1)}${s.title ? `, ${s.title[lang]}` : ""}`} /* the name starts with the visible number */
                   onClick={() => setI(n)}
                   className="group cursor-pointer text-left"
                 >
