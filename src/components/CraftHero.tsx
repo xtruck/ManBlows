@@ -294,7 +294,9 @@ function VideoHero() {
               poster={scene.poster}
               muted
               playsInline
-              preload="auto"
+              // Metadata only: a scene plays 9 s of a file of up to 11 MB, and these files start with their index
+              // (faststart), so the browser fetches just what it plays instead of the whole film
+              preload="metadata"
               onEnded={next}
               aria-hidden
               className="cine-in absolute inset-0 h-full w-full object-contain"

@@ -461,3 +461,12 @@ Rapport complet : `docs/AUDIT.md` (méthode, 24 constats corrigés, constats ouv
 - **Mises à jour Dependabot** : elles passent maintenant par les mêmes vérifications que `main` (lint, types, tests, build, test navigateur) avant fusion.
 - À décider : réencoder les boucles vidéo du prisme (17 Mo pour 20 clips de 6 s), une notice de confidentialité pour l'IA, un aperçu de partage propre à chaque page.
 
+## Mise en ligne des heros par métier, mises à jour et aperçus de partage (03/12)
+- **En ligne** : la demande de fusion n°17 (pages Photo et Design, un héros par métier, intro à chaque chargement, nouvelle transition) n'avait jamais été fusionnée dans `main`, donc rien n'était visible. Elle est publiée.
+- **Sécurité** : Next.js 16.4.3 avait des failles connues et bloquait la construction du site ; passage à 16.5.0 (0 vulnérabilité).
+- **Boucles vidéo du prisme** : 16,3 Mo à 8,8 Mo (`node scripts/reencode-loops.mjs`), même rendu, mêmes durées.
+- **Page Films** : le héros ne télécharge plus les films en entier (ils démarrent et se chargent au fur et à mesure).
+- **Assistant** : la note du bas précise que les réponses viennent d'une IA (Cloudflare) et que le texte des messages n'est pas conservé. À faire valider par Egu.
+- **Aperçu du lien (WhatsApp, Facebook, X, LinkedIn)** : chaque page a sa propre carte (nom de la page en français et anglais, ce qu'elle présente, une image de ses travaux) au lieu de la carte de l'accueil. Les images sont dans `public/og/` et se refont avec `node scripts/make-og.mjs`. Les moteurs de recherche reçoivent aussi les quatre services, le logo et les langues.
+- **À venir** : 9 nouvelles photos à ajouter (il faut les fichiers originaux).
+

@@ -82,8 +82,10 @@ Everything respects the "gentle" animation mode (footer switch, or the device's 
 
 ## Share preview
 
-`public/og.png` is the image shown when a link is shared on WhatsApp, Facebook or X. It carries
-French and English text. To change it, edit and run `node scripts/make-og.mjs` (needs Playwright).
+`public/og.png` (home) and `public/og/<page>.jpg` (one per inner page, see `src/lib/meta.ts`) are the images shown
+when a link is shared on WhatsApp, Facebook, X or LinkedIn. They carry French and English text. To change them, edit and
+run `node scripts/make-og.mjs` (needs Playwright). The prism's film loops are made light with
+`node scripts/reencode-loops.mjs` (needs ffmpeg).
 
 ## Deploy
 
