@@ -68,4 +68,13 @@ export const photoShots: Shot[] = [
   p(39, 933, 1400, "events", "event", "Reportage, un invité", "SIFEC"),
   p(40, 1400, 933, "events", "event", "Reportage, l’assistance", "SIFEC"),
   p(41, 933, 1400, "events", "event", "Reportage, accueil d’une personnalité", "SIFEC"),
+  p(42, 1051, 1400, "portraits", "personal", "Shooting mode, corset noir"),
+  p(43, 1046, 1400, "portraits", "personal", "Shooting mode, ensemble violet"),
+  p(44, 993, 1400, "portraits", "personal", "Shooting lingerie, lumière chaude"),
+  p(45, 1120, 1400, "portraits", "personal", "Shooting beauté, ongles roses"),
+  p(46, 1120, 1400, "portraits", "personal", "Shooting éditorial, robe noire"),
+  p(47, 1120, 1400, "portraits", "personal", "Shooting éditorial, chapeau"),
+  p(48, 1050, 1400, "portraits", "personal", "Shooting sport, gants de boxe"),
+  p(49, 1050, 1400, "portraits", "personal", "Shooting mode, perruque blonde"),
+  p(50, 1050, 1400, "portraits", "personal", "Shooting mode, la chaise"),
 ];

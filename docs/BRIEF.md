@@ -470,3 +470,8 @@ Rapport complet : `docs/AUDIT.md` (méthode, 24 constats corrigés, constats ouv
 - **Aperçu du lien (WhatsApp, Facebook, X, LinkedIn)** : chaque page a sa propre carte (nom de la page en français et anglais, ce qu'elle présente, une image de ses travaux) au lieu de la carte de l'accueil. Les images sont dans `public/og/` et se refont avec `node scripts/make-og.mjs`. Les moteurs de recherche reçoivent aussi les quatre services, le logo et les langues.
 - **À venir** : 9 nouvelles photos à ajouter (il faut les fichiers originaux).
 
+
+## Neuf nouvelles photos (03/12)
+
+- Les 9 photos de shooting mode envoyées par Egu sont converties en WebP optimisé (`photo-42` à `photo-50`, avec copies `sm` et `xs`) et ajoutées à la galerie Photo (catégorie Portraits), avec légendes FR et EN.
+- Les fichiers bruts `IMG_*.JPG.jpeg` sont retirés du dépôt (lourds, non optimisés).

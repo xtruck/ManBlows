@@ -1,6 +1,15 @@
 // English versions of the gallery captions (the `place` strings in photos.ts and design.ts, written in
 // French). Names of clients and events stay as they are. Anything not listed shows its French text.
 export const placeEn: Record<string, string> = {
+  "Shooting mode, corset noir": "Fashion shoot, black corset",
+  "Shooting mode, ensemble violet": "Fashion shoot, purple set",
+  "Shooting lingerie, lumière chaude": "Lingerie shoot, warm light",
+  "Shooting beauté, ongles roses": "Beauty shoot, pink nails",
+  "Shooting éditorial, robe noire": "Editorial shoot, black dress",
+  "Shooting éditorial, chapeau": "Editorial shoot, hat",
+  "Shooting sport, gants de boxe": "Sports shoot, boxing gloves",
+  "Shooting mode, perruque blonde": "Fashion shoot, blonde wig",
+  "Shooting mode, la chaise": "Fashion shoot, the chair",
   "Salade composée, étiquette": "Mixed salad, label",
   "Barquettes de fruits": "Fruit trays",
   "Préparation des salades de fruits": "Preparing the fruit salads",
