@@ -497,3 +497,5 @@ Rapport complet : `docs/AUDIT.md` (méthode, 24 constats corrigés, constats ouv
 - Intro (04/12) : elle ne joue plus qu'à la première visite (mémorisée 30 jours dans le navigateur) ; au rechargement ou sur une autre page, le visiteur arrive directement sur le site.
 - Message flottant de l'assistant : 3 apparitions par visite au lieu de 6.
 - Films complets : laissés tels quels (ils ne se téléchargent que si le visiteur lance la lecture, déjà en 720p à débit modeste) ; aucune perte de qualité.
+
+- Mises à jour des dépendances (04/12) : gsap 3.15.1, lenis 1.3.29, motion 14.14, tailwindcss 4.3.5, @types/react 19.3.3, eslint 10.16, et les 4 actions GitHub du déploiement (checkout 7.0.1, setup-node 7.1.0, upload-pages-artifact 5.0.0, deploy-pages 5.0.1). Laissées de côté : TypeScript 7 (échoue aux tests) et @types/node 26 (ne correspond pas à la version de Node utilisée).
