@@ -490,3 +490,6 @@ Rapport complet : `docs/AUDIT.md` (méthode, 24 constats corrigés, constats ouv
 - Assistant refait (04/12) : en-tête dégradé et point « en ligne », bulles plus soignées, bouton d'envoi jaune ; dictée vocale (micro) là où le navigateur la propose ; bouton « Copier la demande » ; ouvert depuis une page Photo, Films, Design ou Web, il a déjà le bon service choisi.
 
 - Assistant (04/12, suite) : « Idées rapides » selon la page (un clic sur « Mariage » passe directement à la date), bouton « Réessayer » si l'IA ne répond pas, adresses web cliquables dans les réponses.
+
+- Assistant (04/12, suite 2) : la conversation est gardée si la page est rechargée ; après la demande, le visiteur peut indiquer quand il est joignable pour un appel (matin, après-midi, soir, week-end), ajouté au message WhatsApp.
+- IA (worker) : consigne réécrite pour un conseiller professionnel (conseils concrets de photo, vidéo, design, web ; une question utile par réponse ; réponses jusqu'à 900 caractères), règles sur les prix et les disponibilités inchangées. **À redéployer depuis l'ordinateur** : `cd worker && npx wrangler deploy`, puis `node worker/eval.mjs <url du worker>`.

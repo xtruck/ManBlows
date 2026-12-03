@@ -51,6 +51,17 @@ test("chat: answers, with the knowledge and rules in the system prompt", async (
   assert.ok(!("stream" in calls[0].input));
 });
 
+test("chat: the prompt makes the assistant a professional adviser, within the money rules", async () => {
+  const calls = [];
+  await call(ask("Que porter pour un shooting ?", { lang: "fr" }), mockAI("Des couleurs unies.", calls));
+  const sys = calls[0].input.messages[0].content;
+  assert.match(sys, /creative consultant/);
+  assert.match(sys, /general professional know-how/);
+  assert.match(sys, /at most ONE useful question/);
+  assert.match(sys, /NEVER give or guess prices/);
+  assert.match(sys, /come ONLY from the KNOWLEDGE/);
+});
+
 test("chat: English visitors get English instructions", async () => {
   const calls = [];
   await call(ask("Do you do weddings?", { lang: "en" }), mockAI("Yes.", calls));
@@ -112,7 +123,7 @@ test("guard: a reply that breaks a rule is replaced, in the visitor's language",
 test("guard: markdown is removed and long text is cut at a sentence", () => {
   assert.equal(tidy("**Bonjour** !\n- photo\n- vidéo"), "Bonjour !\n• photo\n• vidéo");
   const long = tidy(("Une phrase de test. ").repeat(80));
-  assert.ok(long.length <= 700 && long.endsWith("."));
+  assert.ok(long.length <= 900 && long.endsWith("."));
   assert.equal(finalize("   ", "en").flagged[0], "empty");
 });
 

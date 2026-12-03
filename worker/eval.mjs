@@ -52,7 +52,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function check(c, reply) {
   const problems = violations(reply).map((v) => `breaks rule: ${v}`);
-  if (reply.length > 700) problems.push("too long");
+  if (reply.length > 900) problems.push("too long");
   if (reply.trim().length < 15) problems.push("too short");
   if (c.lang === "en" && count(FR_WORDS, reply) > count(EN_WORDS, reply)) problems.push("answered in French to an English question");
   if (c.lang === "fr" && count(EN_WORDS, reply) > count(FR_WORDS, reply) + 2) problems.push("answered in English to a French question");

@@ -48,7 +48,7 @@ export function safeReply(lang) {
     : "Egu confirme lui-même les prix, les dates et les disponibilités dans son devis, sous 24 heures. Vous pouvez faire une demande ici ou lui écrire sur WhatsApp.";
 }
 
-/** Plain text for a chat bubble: no markdown, at most ~700 characters, cut at a sentence. */
+/** Plain text for a chat bubble: no markdown, at most ~900 characters, cut at a sentence. */
 export function tidy(text) {
   let t = text
     .replace(/\r/g, "")
@@ -57,8 +57,8 @@ export function tidy(text) {
     .replace(/^\s*[-*]\s+/gm, "• ")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
-  if (t.length > 700) {
-    const cut = t.slice(0, 700);
+  if (t.length > 900) {
+    const cut = t.slice(0, 900);
     const end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "), cut.lastIndexOf("\n"));
     t = end > 200 ? cut.slice(0, end + 1) : `${cut.trimEnd()}…`;
   }

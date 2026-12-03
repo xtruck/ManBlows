@@ -32,6 +32,18 @@ type QId =
 type Answers = Partial<Record<QId, string>>;
 type Row = [string, string];
 
+// The conversation survives a reload of the page (kept for the visit only, in this browser tab)
+const CHAT_KEY = "egc-assistant-chat";
+type Saved = { lang: string; msgs: Msg[]; mode: Mode; services: ServiceKey[]; answers: Answers; note: string; plan: QId[]; qi: number; aiHistory: { role: "user" | "assistant"; content: string }[] };
+function loadChat(lang: string): Saved | null {
+  try {
+    const r = JSON.parse(sessionStorage.getItem(CHAT_KEY) ?? "null") as Saved | null;
+    return r && r.lang === lang && Array.isArray(r.msgs) && r.msgs.length > 0 ? r : null;
+  } catch {
+    return null;
+  }
+}
+
 const SERVICE_KEYS: ServiceKey[] = ["photo", "video", "design", "web"];
 /**
  * Every question the request can ask, in the order they come. Which ones a visitor sees depends on
@@ -109,6 +121,23 @@ const TEASER_MAX = 6; // appearances per visit, so it never nags
 const TEASER_KEY = "egc-assistant-teaser";
 const norm = (v: string) => v.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 
+/** Web addresses in a message become links (the AI sometimes points to a page or to WhatsApp). */
+function linkify(text: string): ReactNode[] {
+  return text.split(/(https?:\/\/[^\s]+)/g).map((part, i) => {
+    if (i % 2 === 0) return part;
+    const url = part.replace(/[.,;:!?)»]+$/, "");
+    const rest = part.slice(url.length);
+    return (
+      <span key={i}>
+        <a href={url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:opacity-70">
+          {url.replace(/^https?:\/\/(www\.)?/, "")}
+        </a>
+        {rest}
+      </span>
+    );
+  });
+}
+
 /**
  * Guided assistant: answers right away, asks one question at a time, then writes the full request
  * and opens WhatsApp with it, addressed to Egu.
@@ -129,41 +158,27 @@ const norm = (v: string) => v.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCa
  * On phones it is a bottom sheet over a dimmed page (focus stays inside); on larger screens a
  * floating card beside the page. A human is always one tap away ("Écrire à Egu").
  */
-/** Web addresses in a message become links (the AI sometimes points to a page or to WhatsApp). */
-function linkify(text: string): ReactNode[] {
-  return text.split(/(https?:\/\/[^\s]+)/g).map((part, i) => {
-    if (i % 2 === 0) return part;
-    const url = part.replace(/[.,;:!?)»]+$/, "");
-    const rest = part.slice(url.length);
-    return (
-      <span key={i}>
-        <a href={url} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:opacity-70">
-          {url.replace(/^https?:\/\/(www\.)?/, "")}
-        </a>
-        {rest}
-      </span>
-    );
-  });
-}
-
 export function Assistant() {
   const { t, lang } = useLang();
   const a = t.assistant;
   const [ready, setReady] = useState(false);
   const [open, setOpen] = useState(false);
-  const [mode, setMode] = useState<Mode>("service");
-  const [msgs, setMsgs] = useState<Msg[]>([]);
-  const [services, setServices] = useState<ServiceKey[]>([]);
-  const [answers, setAnswers] = useState<Answers>({});
-  const [note, setNote] = useState(""); // anything else the visitor said in a one-sentence description
-  const [plan, setPlan] = useState<QId[]>([]);
-  const [qi, setQi] = useState(0);
+  // A conversation kept from before a reload (this component only renders in the browser: ssr is off)
+  const [saved] = useState(() => loadChat(lang));
+  const [mode, setMode] = useState<Mode>(saved?.mode ?? "service");
+  const [msgs, setMsgs] = useState<Msg[]>(saved?.msgs ?? []);
+  const [services, setServices] = useState<ServiceKey[]>(saved?.services ?? []);
+  const [answers, setAnswers] = useState<Answers>(saved?.answers ?? {});
+  const [note, setNote] = useState(saved?.note ?? ""); // anything else the visitor said in a one-sentence description
+  const [plan, setPlan] = useState<QId[]>(saved?.plan ?? []);
+  const [qi, setQi] = useState(saved?.qi ?? 0);
   const [sel, setSel] = useState<string[]>([]); // ticked chips of a multiple-choice question
   const [input, setInput] = useState("");
   const [shownLang, setShownLang] = useState(lang);
+  const [slot, setSlot] = useState<string | null>(null); // when the visitor is free for a call, added to the WhatsApp message
   const [asking, setAsking] = useState(false);
   const [retryQ, setRetryQ] = useState<string | null>(null); // the question the AI could not answer, to try again
-  const [aiHistory, setAiHistory] = useState<AiMsg[]>([]);
+  const [aiHistory, setAiHistory] = useState<AiMsg[]>(saved?.aiHistory ?? []);
   const rid = useRef(0); // identifies the latest AI request, so a late answer never lands after a restart
   const list = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
@@ -184,6 +199,18 @@ export function Assistant() {
   };
 
   useEffect(() => onIntroDone(() => setReady(true)), []);
+
+  // Keep the conversation for the rest of the visit (a reload or a change of page does not lose it)
+  useEffect(() => {
+    const kept = msgs.filter((m) => m.text);
+    if (kept.length === 0) return;
+    try {
+      const data: Saved = { lang: shownLang, msgs: kept, mode, services, answers, note, plan, qi, aiHistory };
+      sessionStorage.setItem(CHAT_KEY, JSON.stringify(data));
+    } catch {
+      // private mode: the conversation just is not kept
+    }
+  }, [msgs, mode, services, answers, note, plan, qi, aiHistory, shownLang]);
 
   const serviceLabel = (k: ServiceKey) => a.services.find((x) => x.key === k)?.label ?? k;
   const labelsOf = (s: ServiceKey[]) => s.map(serviceLabel).join(", ");
@@ -416,7 +443,7 @@ export function Assistant() {
   const sep = lang === "fr" ? " : " : ": ";
   const bullets = (rows: Row[]) => rows.map(([k, v]) => `• ${k}${sep}${v}`);
   // Plain text for WhatsApp: a bullet per answer, a *bold* title per block
-  const lines = [a.msgIntro, ...sections.flatMap((sec) => ["", ...(sec.title ? [`*${sec.title}*`] : []), ...bullets(sec.rows)])];
+  const lines = [a.msgIntro, ...sections.flatMap((sec) => ["", ...(sec.title ? [`*${sec.title}*`] : []), ...bullets(sec.rows)]), ...(slot ? ["", `• ${a.slotLine}${sep}${slot}`] : [])];
 
   // "Describe my project": the AI fills in what the visitor already said; the flow asks only what is missing
   const describeProject = async (value: string) => {
@@ -779,6 +806,17 @@ export function Assistant() {
                   {mode === "done" && (
                     <div className="w-full space-y-3 pt-1">
                       <RequestCard title={a.yourRequest} sections={sections} />
+                      <div role="group" aria-label={a.slotTitle} className="rounded-2xl bg-white p-3 shadow-sm ring-1 ring-ink/10">
+                        <p className="text-sm font-semibold">{a.slotTitle}</p>
+                        <p className="mt-0.5 text-xs text-muted">{a.slotHint}</p>
+                        <div className="mt-2.5 flex flex-wrap gap-2">
+                          {a.slots.map((x) => (
+                            <button key={x} type="button" aria-pressed={slot === x} onClick={() => setSlot(slot === x ? null : x)} className={`${chip} ${slot === x ? chipOn : ""}`}>
+                              {x}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
                       <a href={waLink} target="_blank" rel="noopener noreferrer" className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-[#25d366] text-sm font-semibold text-ink shadow-md transition hover:brightness-95 active:scale-95">
                         <Icon name="whatsapp" className="size-5" />
                         {a.send}

@@ -9,6 +9,14 @@ works without it; with it, visitors can also:
   details and name it finds, and the assistant only asks for what is missing. Anything the visitor
   did not say is dropped (`brief.mjs`), so nothing is invented.
 
+## A professional adviser
+
+The prompt makes the assistant a seasoned creative consultant, not only a receptionist: it answers
+about the studio from the knowledge file alone, but gives concrete craft advice (preparing a shoot,
+planning a wedding film, briefing a logo or a poster, what a website needs) from general professional
+know-how, then asks one useful question to prepare the brief. It still never gives prices, delays,
+availability or travel zones. Replies may now run to about 900 characters.
+
 ## Rules, enforced in code
 
 The prompt tells the model never to talk about money, dates, availability or travel zones (Egu
