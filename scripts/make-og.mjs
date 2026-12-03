@@ -16,22 +16,39 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 const root = new URL("..", import.meta.url);
 const font = readFileSync(new URL("node_modules/next/dist/compiled/@vercel/og/Geist-Regular.ttf", root)).toString("base64");
 
-const html = `<!doctype html><html><head><style>
+// Home card: the studio's name on the left, one piece from each of the four crafts on the right.
+const TILES = [
+  { label: "Photo", art: "work/photo-26.webp", pos: "50% 30%" },
+  { label: "Vidéo · Video", art: "films/showreel-poster.webp", pos: "50% 50%" },
+  { label: "Design", art: "work/design-34.webp", pos: "50% 50%" },
+  { label: "Web", art: "web/real-anareka-desk.webp", pos: "0% 0%" },
+];
+const tile = (t) => `<div class="tile" style="background-image:url(${dataUri(t.art)});background-position:${t.pos}"><span>${t.label}</span></div>`;
+
+const html = () => `<!doctype html><html><head><style>
 @font-face { font-family: Geist; src: url(data:font/ttf;base64,${font}); }
 * { margin: 0; box-sizing: border-box; }
-body { width: 1200px; height: 630px; background: #ffc400; color: #0e0e0e; font-family: Geist;
-  padding: 72px; display: flex; flex-direction: column; justify-content: space-between; }
-.egc { font-size: 120px; color: #fff; margin: 0 0 -40px 8px; line-height: 1.2; }
-.studio { font-size: 200px; letter-spacing: -8px; line-height: 1.2; }
-.row { display: flex; justify-content: space-between; font-size: 34px; }
-.row > span:last-child { text-align: right; }
-.lang { display: block; font-size: 20px; letter-spacing: 2px; opacity: .55; margin-bottom: 6px; }
+body { width: 1200px; height: 630px; background: #ffc400; color: #0e0e0e; font-family: Geist; display: flex; overflow: hidden; }
+.left { width: 500px; padding: 56px 40px 52px 56px; display: flex; flex-direction: column; justify-content: space-between; }
+.egc { font-size: 92px; color: #fff; margin: 0 0 -30px 6px; line-height: 1.2; }
+.studio { font-size: 150px; letter-spacing: -6px; line-height: 1.2; }
+.place { font-size: 17px; letter-spacing: 3px; text-transform: uppercase; opacity: .55; margin-bottom: 18px; }
+.line { font-size: 27px; line-height: 1.3; }
+.lang { display: inline-block; width: 34px; font-size: 15px; letter-spacing: 2px; opacity: .55; }
+.line + .line { margin-top: 8px; }
+.grid { width: 700px; padding: 28px 28px 28px 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; }
+.tile { position: relative; border-radius: 6px; background-size: cover; background-color: #0e0e0e; overflow: hidden; }
+.tile span { position: absolute; left: 12px; bottom: 12px; background: #0e0e0e; color: #fff; font-size: 20px; padding: 6px 12px 7px; border-radius: 3px; }
 </style></head><body>
-  <div><div class="egc">egc</div><div class="studio">studio.</div></div>
-  <div class="row">
-    <span><span class="lang">FR</span>Photo, vidéo, design et web</span>
-    <span><span class="lang">EN</span>Photo, video, design and web</span>
+  <div class="left">
+    <div><div class="egc">egc</div><div class="studio">studio.</div></div>
+    <div>
+      <div class="place">Abidjan · Côte d'Ivoire</div>
+      <div class="line"><span class="lang">FR</span>Photo, vidéo, design et web</div>
+      <div class="line"><span class="lang">EN</span>Photo, video, design and web</div>
+    </div>
   </div>
+  <div class="grid">${TILES.map(tile).join("")}</div>
 </body></html>`;
 
 // One card per inner page. `art` is a file under public/ shown whole (never cropped) on the dark panel.
@@ -74,7 +91,7 @@ body { width: 1200px; height: 630px; display: flex; background: #ffc400; color: 
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
-await page.setContent(html);
+await page.setContent(html());
 await page.evaluate(() => document.fonts.ready);
 await page.screenshot({ path: fileURLToPath(new URL("public/og.png", root)) });
 console.log("public/og.png written");

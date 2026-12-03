@@ -69,9 +69,9 @@ export const metadata: Metadata = {
     title: shareTitle,
     description: shareDescription,
     url: "./",
-    images: [{ url: "og.png", width: 1200, height: 630, alt: "EGC Studio, photo, vidéo, design et web / photo, video, design and web" }],
+    images: [{ url: "og.png?v=2", width: 1200, height: 630, alt: "EGC Studio, photo, vidéo, design et web / photo, video, design and web" }],
   },
-  twitter: { card: "summary_large_image", title: shareTitle, description: shareDescription, images: ["og.png"] },
+  twitter: { card: "summary_large_image", title: shareTitle, description: shareDescription, images: ["og.png?v=2"] },
 };
 
 export const viewport: Viewport = { themeColor: "#ffc400" };
@@ -92,7 +92,7 @@ const jsonLd = {
   name: "EGC Studio",
   description,
   url: siteUrl,
-  image: `${siteUrl}og.png`,
+  image: `${siteUrl}og.png?v=2`,
   logo: `${siteUrl}logo-256.png`,
   inLanguage: ["fr", "en"],
   // The four crafts, as search engines list a studio's services (no prices: Egu sets them in his quote)

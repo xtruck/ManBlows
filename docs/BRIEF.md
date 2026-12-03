@@ -475,3 +475,5 @@ Rapport complet : `docs/AUDIT.md` (méthode, 24 constats corrigés, constats ouv
 
 - Les 9 photos de shooting mode envoyées par Egu sont converties en WebP optimisé (`photo-42` à `photo-50`, avec copies `sm` et `xs`) et ajoutées à la galerie Photo (catégorie Portraits), avec légendes FR et EN.
 - Les fichiers bruts `IMG_*.JPG.jpeg` sont retirés du dépôt (lourds, non optimisés).
+
+- Aperçu de partage de l'accueil refait (04/12) : collage des quatre métiers (photo, vidéo, design, web) à côté du nom du studio, texte FR/EN conservé. `?v=2` sur l'image pour forcer WhatsApp à la recharger.
