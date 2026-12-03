@@ -198,7 +198,8 @@ function PhotoHero() {
  *   showreel           the studio's montage  720×1280, 3.45 Mb/s (among the highest bitrates)
  * Left out: street behind-the-scenes clips (sharp but plain), Maracana and Archibat (848×480,
  * under 1 Mb/s), AGEF (0.18 Mb/s), film-2585 (a client logo covers the frame).
- * The full files are used, not the 854 px loops, and each plays whole in its own proportions.
+ * Full-quality footage is used, not the 854 px loops: the first 10 s of each film (public/films/hero, cut with
+ * `ffmpeg -t 10 -c copy`, so the picture is untouched), each playing whole in its own proportions.
  * The showreel is not in `films` (site.ts keeps it apart), so it carries its own title.
  */
 const SCENE_MAX = 9; // seconds of each scene before the next one starts
@@ -214,7 +215,7 @@ const SCENES = (
 ).map(([n, w, h, fps]) => {
   const f = films.find((x) => x.video.endsWith(`/${n}.mp4`));
   return {
-    video: `${base}/films/${n}.mp4`,
+    video: `${base}/films/hero/${n}.mp4`, // the first 10 s of the full film, cut without re-encoding (same picture, a third of the weight)
     poster: `${base}/films/${n}-poster.webp`,
     w,
     h,

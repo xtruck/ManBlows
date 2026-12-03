@@ -499,3 +499,5 @@ Rapport complet : `docs/AUDIT.md` (méthode, 24 constats corrigés, constats ouv
 - Films complets : laissés tels quels (ils ne se téléchargent que si le visiteur lance la lecture, déjà en 720p à débit modeste) ; aucune perte de qualité.
 
 - Mises à jour des dépendances (04/12) : gsap 3.15.1, lenis 1.3.29, motion 14.14, tailwindcss 4.3.5, @types/react 19.3.3, eslint 10.16, et les 4 actions GitHub du déploiement (checkout 7.0.1, setup-node 7.1.0, upload-pages-artifact 5.0.0, deploy-pages 5.0.1). Laissées de côté : TypeScript 7 (échoue aux tests) et @types/node 26 (ne correspond pas à la version de Node utilisée).
+
+- Page Films (04/12) : le hero joue maintenant les 10 premières secondes de chaque film (public/films/hero, coupées sans ré-encodage, donc même image) au lieu des fichiers complets : environ 23 Mo → 6 Mo téléchargés sur téléphone. Les films complets restent pour la lecture dans les cartes.
