@@ -477,3 +477,5 @@ Rapport complet : `docs/AUDIT.md` (méthode, 24 constats corrigés, constats ouv
 - Les fichiers bruts `IMG_*.JPG.jpeg` sont retirés du dépôt (lourds, non optimisés).
 
 - Aperçu de partage de l'accueil refait (04/12) : collage des quatre métiers (photo, vidéo, design, web) à côté du nom du studio, texte FR/EN conservé. `?v=2` sur l'image pour forcer WhatsApp à la recharger.
+
+- Préchargeur sur téléphone lent (04/12) : le pourcentage restait bloqué à 000 % tant que le script n'arrivait pas (jusqu'à 8 s sur une connexion lente). Un compteur CSS le fait maintenant avancer seul jusqu'à 18 %, puis le script reprend à la même valeur.

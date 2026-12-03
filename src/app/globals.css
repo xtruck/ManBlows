@@ -384,6 +384,24 @@ html[data-intro="quick"] [data-preloader] > * {
   to { opacity: 0; visibility: hidden; pointer-events: none; }
 }
 
+/* The loading percentage before the script arrives (a slow phone can wait several seconds): a CSS-only
+   counter that creeps up to 18 so the screen never looks frozen. The script then continues from its value. */
+@property --pl-n {
+  syntax: "<integer>";
+  initial-value: 0;
+  inherits: false;
+}
+.pl-pct:not([data-live]) {
+  animation: pl-count 12s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  counter-reset: pl-n var(--pl-n);
+}
+.pl-pct:not([data-live])::before {
+  content: "0" counter(pl-n, decimal-leading-zero);
+}
+@keyframes pl-count {
+  to { --pl-n: 18; }
+}
+
 /* Parts the script reveals (the other crafts, the panels, the logo): hidden until it takes over */
 .pl-later {
   visibility: hidden;

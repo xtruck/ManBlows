@@ -188,8 +188,13 @@ export function Preloader() {
       // script arrives on a slow phone. From here on, everything is GSAP.
       const lead = Math.max(0, START_AT - performance.now() / 1000);
       const pct = q("[data-pl-pct]")[0];
-      // The percentage counts up from where the CSS photo scene left it
-      const from = Math.min(18, Math.round((performance.now() / 1000 / START_AT) * 18));
+      // The percentage counts up from where the CSS counter (globals.css, .pl-pct) had got to, so it never jumps back
+      const shown = pct ? parseInt(getComputedStyle(pct).getPropertyValue("--pl-n"), 10) : NaN;
+      const from = Math.min(18, Number.isFinite(shown) ? shown : Math.round((performance.now() / 1000 / START_AT) * 18));
+      if (pct) {
+        pct.dataset.live = "";
+        pct.textContent = String(from).padStart(3, "0");
+      }
       main = gsap.timeline({
         delay: lead,
         onUpdate: () => pct && (pct.textContent = String(Math.round(from + (100 - from) * (main?.progress() ?? 0))).padStart(3, "0")),
@@ -286,7 +291,7 @@ export function Preloader() {
           <span className="flex items-center gap-3">
             <span className="hidden sm:inline">Abidjan</span>
             <span className="tabular-nums text-ink">
-              <span data-pl-pct>000</span>%
+              <span data-pl-pct className="pl-pct" />%
             </span>
           </span>
         </div>
