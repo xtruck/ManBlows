@@ -2,7 +2,7 @@
 // "write to us" calls to action go through its questions first, so Egu gets a complete brief.
 
 export type AssistantService = "photo" | "video" | "design" | "web";
-export type AssistantOpen = { service?: AssistantService; toggle?: boolean };
+export type AssistantOpen = { service?: AssistantService; toggle?: boolean; note?: string };
 
 const EVENT = "egc:assistant";
 

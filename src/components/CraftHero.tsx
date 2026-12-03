@@ -90,7 +90,7 @@ function Title({ title, accent, dark = false }: { title: string; accent: string;
 
 /* ---------------------------------------------------------------- Photo: the viewfinder */
 
-const PHOTO_PICKS = [12, 26, 31, 17, 36, 30, 15];
+const PHOTO_PICKS = [49, 12, 47, 26, 43, 31, 48, 17, 46, 36];
 const photoPicks = PHOTO_PICKS.map((n) => photoShots.find((p) => p.src.endsWith(`/photo-${pad(n)}.webp`))).filter((p) => p !== undefined);
 
 function PhotoHero() {

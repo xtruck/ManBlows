@@ -105,6 +105,15 @@ export function WebStudio() {
     return () => window.clearTimeout(id);
   }, [sector]);
 
+  // The site builder: the visitor's draft goes to the assistant as a ready-made note
+  const [siteType, setSiteType] = useState(0);
+  const [siteOpts, setSiteOpts] = useState<number[]>([0, 4]);
+  const b = w.builder;
+  const draft = b.draft
+    .replace("{type}", b.types[siteType].toLowerCase())
+    .replace("{options}", siteOpts.length ? [...siteOpts].sort().map((n) => b.options[n].toLowerCase()).join(", ") : b.none);
+  const toggleOpt = (n: number) => setSiteOpts((o) => (o.includes(n) ? o.filter((x) => x !== n) : [...o, n]));
+
   const toCase = () => {
     const el = document.getElementById("etude-de-cas");
     if (!el) return;
@@ -263,6 +272,64 @@ export function WebStudio() {
                 </div>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Site builder: pick a type and options, send the draft to the assistant */}
+      <section id="composer" className="bg-paper-2 px-4 py-24 md:px-8 md:py-32">
+        <div className="grid gap-10 md:grid-cols-12">
+          <div className="md:col-span-5">
+            <h2 data-reveal className={h2}>
+              {b.title}
+            </h2>
+            <p data-reveal className="mt-6 max-w-[40ch] text-lg leading-relaxed text-graphite">
+              {b.intro}
+            </p>
+          </div>
+          <div className="md:col-span-7">
+            <div role="radiogroup" aria-label={b.typeLabel}>
+              <p className="text-[11px] font-semibold tracking-[0.12em] text-muted uppercase">{b.typeLabel}</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {b.types.map((label, n) => (
+                  <button
+                    key={label}
+                    type="button"
+                    role="radio"
+                    aria-checked={siteType === n}
+                    onClick={() => setSiteType(n)}
+                    className={`min-h-11 cursor-pointer rounded-full px-4 text-sm transition active:scale-95 ${siteType === n ? "bg-ink text-paper" : "bg-paper text-ink ring-1 ring-ink/15 hover:ring-ink/40"}`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div role="group" aria-label={b.optionsLabel} className="mt-8">
+              <p className="text-[11px] font-semibold tracking-[0.12em] text-muted uppercase">{b.optionsLabel}</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {b.options.map((label, n) => (
+                  <button
+                    key={label}
+                    type="button"
+                    aria-pressed={siteOpts.includes(n)}
+                    onClick={() => toggleOpt(n)}
+                    className={`min-h-11 cursor-pointer rounded-full px-4 text-sm transition active:scale-95 ${siteOpts.includes(n) ? "bg-brand text-ink" : "bg-paper text-ink ring-1 ring-ink/15 hover:ring-ink/40"}`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="mt-8 rounded-2xl bg-ink p-5 text-paper md:p-6">
+              <p className="text-[11px] font-semibold tracking-[0.12em] text-paper/60 uppercase">{b.summary}</p>
+              <p aria-live="polite" className="mt-2 text-lg leading-snug">
+                {draft}
+              </p>
+              <button type="button" onClick={() => openAssistant({ service: "web", note: draft })} className="mt-5 flex h-12 cursor-pointer items-center rounded-full bg-brand px-6 text-sm font-medium text-ink transition-transform hover:scale-[1.03] active:scale-95">
+                {b.send}
+              </button>
+            </div>
           </div>
         </div>
       </section>

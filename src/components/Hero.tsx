@@ -53,6 +53,11 @@ const pinFirst = (list: Slide[], key: string): Slide[] => {
   const first = crafts.find((c) => c.key === key)!.slides[0];
   return [first, ...list.filter((s) => s.src !== first.src)];
 };
+const isNewShoot = (src: string) => {
+  const n = Number(/photo-(\d+)\.webp$/.exec(src)?.[1]);
+  return n >= 42 && n <= 50;
+};
+const newShoot = (): Slide[] => photoShots.filter((p) => isNewShoot(p.src)).map((p) => ({ src: p.src, w: p.w, h: p.h }));
 function galleryPools(sites: readonly { desk: string; phone: string }[]): Record<string, Slide[]> {
   const day = Math.floor(Date.now() / 86400000);
   // Every film has its own loop (public/films/loop), named after its file
@@ -62,7 +67,11 @@ function galleryPools(sites: readonly { desk: string; phone: string }[]): Record
     return FACES.has(slug) ? { src: `${base}/web/real-${slug}-face.webp`, w: 780, h: 1688 } : { src: `${base}/web/${s.phone}.webp`, w: 420, h: 855 };
   });
   return {
-    photo: pinFirst(dailyShuffle(photoShots.map((p) => ({ src: p.src, w: p.w, h: p.h })), day), "photo"),
+    // The newest shoot (photos 42 to 50) comes right after the first picture, then the day's shuffle
+    photo: pinFirst(
+      [...newShoot(), ...dailyShuffle(photoShots.filter((p) => !isNewShoot(p.src)).map((p) => ({ src: p.src, w: p.w, h: p.h })), day)],
+      "photo",
+    ),
     design: pinFirst(dailyShuffle(designShots.map((d) => ({ src: d.src, w: d.w, h: d.h })), day + 1), "design"),
     // Every film, each played in turn
     video: pinFirst(dailyShuffle(loops, day + 2), "video"),

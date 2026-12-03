@@ -5,6 +5,7 @@ export const dict = {
     nav: {
       home: "Accueil",
       work: "Travaux",
+      allWork: "Tous les travaux",
       photo: "Photo",
       reel: "Vidéo",
       design: "Design",
@@ -288,6 +289,18 @@ export const dict = {
         { name: "Page de lancement", text: "Un événement, un produit, une campagne : une seule page qui va droit au but." },
         { name: "Refonte", text: "Votre site existe mais ne vous ressemble plus : on lui redonne de l'allure." },
       ],
+      builder: {
+        title: "Composez votre site",
+        intro: "Choisissez le type de site et ce qu'il doit contenir : je transmets votre brouillon à l'assistant, qui prépare la demande pour Egu.",
+        typeLabel: "Type de site",
+        types: ["Site vitrine", "Portfolio", "Catalogue de produits", "Site d'événement", "Site d'association ou d'église"],
+        optionsLabel: "Ce qu'il doit contenir",
+        options: ["Bouton WhatsApp", "Français et anglais", "Galerie photos", "Vidéos", "Formulaire de contact", "Carte et horaires", "Réservation de dates"],
+        summary: "Votre brouillon",
+        none: "aucune option pour l'instant",
+        draft: "Brouillon de site : {type}, avec {options}.",
+        send: "Envoyer ce brouillon",
+      },
       includedTitle: "Dans chaque site",
       included: [
         "Adapté au téléphone, à la tablette et à l'ordinateur",
@@ -438,6 +451,7 @@ export const dict = {
       trust: "Egu confirme chaque devis sous 24 h.",
       aiBadge: "IA",
       teaser: {
+        chat: { title: "Voulez-vous échanger ?", ai: "Parlons de votre projet : décrivez-le en une phrase.", plain: "Parlons de votre projet, je prépare la demande pour Egu." },
         web: { title: "Un projet de site web ?", ai: "Décrivez-le en une phrase, je prépare la demande.", plain: "Je prépare votre demande pour Egu." },
         contact: { title: "Besoin d'aide pour votre demande ?", ai: "Décrivez votre projet en une phrase, ou répondez à quelques questions.", plain: "Je la prépare avec vous en quelques questions." },
         dismiss: "Masquer ce message",
@@ -491,6 +505,7 @@ export const dict = {
     nav: {
       home: "Home",
       work: "Work",
+      allWork: "All work",
       photo: "Photo",
       reel: "Video",
       design: "Design",
@@ -771,6 +786,18 @@ export const dict = {
         { name: "Launch page", text: "An event, a product, a campaign: one page that gets straight to the point." },
         { name: "Redesign", text: "Your site exists but no longer looks like you: let's give it its edge back." },
       ],
+      builder: {
+        title: "Build your site",
+        intro: "Pick the type of site and what it needs: I hand your draft to the assistant, which prepares the request for Egu.",
+        typeLabel: "Type of site",
+        types: ["Showcase site", "Portfolio", "Product catalogue", "Event site", "Association or church site"],
+        optionsLabel: "What it needs",
+        options: ["WhatsApp button", "French and English", "Photo gallery", "Videos", "Contact form", "Map and opening hours", "Date booking"],
+        summary: "Your draft",
+        none: "no options yet",
+        draft: "Site draft: {type}, with {options}.",
+        send: "Send this draft",
+      },
       includedTitle: "In every site",
       included: [
         "Works on phones, tablets and computers",
@@ -920,6 +947,7 @@ export const dict = {
       trust: "Egu confirms every quote within 24 h.",
       aiBadge: "AI",
       teaser: {
+        chat: { title: "Want to talk?", ai: "Let's talk about your project: describe it in one sentence.", plain: "Let's talk about your project, I'll prepare the request for Egu." },
         web: { title: "A website project?", ai: "Describe it in one sentence and I'll prepare the request.", plain: "I'll prepare your request for Egu." },
         contact: { title: "Need a hand with your request?", ai: "Describe your project in one sentence, or answer a few questions.", plain: "I'll prepare it with you in a few questions." },
         dismiss: "Hide this message",

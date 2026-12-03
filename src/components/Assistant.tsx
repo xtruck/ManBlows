@@ -97,9 +97,13 @@ type ApiBrief = {
   web?: { type?: unknown; pages?: unknown };
 };
 // A gentle prompt, once per visit, where a visitor is most likely about to ask for something
+// The prompt above the button: "Want to talk about your project?" It pops up, stays a few seconds, goes back to
+// the button, and returns every 10 s, a few times per visit. The Web and Contact pages get their own wording.
 const TEASER_PAGES: Record<string, "web" | "contact"> = { "/web/": "web", "/contact/": "contact" };
-const TEASER_AFTER_MS = 20_000;
-const TEASER_FOR_MS = 15_000;
+const TEASER_FIRST_MS = 6_000; // after the intro
+const TEASER_FOR_MS = 5_000; // visible
+const TEASER_EVERY_MS = 10_000; // from one appearance to the next
+const TEASER_MAX = 6; // appearances per visit, so it never nags
 const TEASER_KEY = "egc-assistant-teaser";
 const norm = (v: string) => v.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
 
@@ -148,7 +152,8 @@ export function Assistant() {
   const wasOpen = useRef(false);
   const wide = useMedia("(min-width: 768px)");
   const pathname = normalize(usePathname());
-  const teaserTopic = TEASER_PAGES[pathname];
+  const teaserTopic: "web" | "contact" | "chat" = TEASER_PAGES[pathname] ?? "chat";
+  const teaserCount = useRef(0);
   const [teaserOn, setTeaserOn] = useState<string | null>(null); // the page the prompt is showing on
   const markTeaser = () => {
     try {
@@ -189,11 +194,17 @@ export function Assistant() {
   // Opened from the WhatsApp button or a call to action (lib/assistant.ts)
   const handle = useRef<(d: AssistantOpen) => void>(() => {});
   useEffect(() => {
-    handle.current = ({ service, toggle }) => {
+    handle.current = ({ service, toggle, note: preNote }) => {
       if (toggle && open) return setOpen(false);
       opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       if (service && SERVICE_KEYS.includes(service)) reset(service);
       else if (msgs.length === 0 || shownLang !== lang) reset();
+      // A brief prepared on the page (the Web page's site builder) travels with the request
+      if (preNote) {
+        const text = preNote.slice(0, 400);
+        setNote(text);
+        setMsgs((m) => [...m, { from: "bot", text }]); // shown, so the visitor sees what travels with the request
+      }
       markTeaser();
       setTeaserOn(null);
       setOpen(true);
@@ -201,24 +212,31 @@ export function Assistant() {
   });
   useEffect(() => onAssistantOpen((d) => handle.current(d)), []);
 
-  // The prompt: after a while on the Web or Contact page, if the visitor has not met it or opened the assistant
+  // The prompt: it appears, stays TEASER_FOR_MS, hides, and comes back every TEASER_EVERY_MS (TEASER_MAX times).
+  // Closing it with its cross, or opening the assistant, stops it for the rest of the visit.
   useEffect(() => {
-    if (!ready || !teaserTopic || open) return;
+    if (!ready || open) return;
     try {
       if (sessionStorage.getItem(TEASER_KEY)) return;
     } catch {
       // no storage: show it anyway
     }
-    const show = setTimeout(() => {
-      markTeaser();
+    let timer: ReturnType<typeof setTimeout>;
+    const cycle = () => {
+      if (teaserCount.current >= TEASER_MAX) return;
+      teaserCount.current += 1;
       setTeaserOn(pathname);
-    }, TEASER_AFTER_MS);
-    const hide = setTimeout(() => setTeaserOn(null), TEASER_AFTER_MS + TEASER_FOR_MS);
-    return () => {
-      clearTimeout(show);
-      clearTimeout(hide);
+      timer = setTimeout(() => {
+        setTeaserOn(null);
+        timer = setTimeout(cycle, TEASER_EVERY_MS - TEASER_FOR_MS);
+      }, TEASER_FOR_MS);
     };
-  }, [ready, teaserTopic, open, pathname]);
+    timer = setTimeout(cycle, TEASER_FIRST_MS);
+    return () => {
+      clearTimeout(timer);
+      setTeaserOn(null);
+    };
+  }, [ready, open, pathname]);
 
   // On a phone the sheet traps focus (it is modal); on a larger screen the page stays usable
   useFocusTrap(panel, open && !wide);
@@ -441,7 +459,7 @@ export function Assistant() {
   const inFlow = mode === "ask" || (mode === "done" && plan.length > 0);
   const placeholder = askStep ? (options.length > 0 ? a.orType : a.placeholder) : describeStep ? a.describePlaceholder : a.askAi;
   const close = () => setOpen(false);
-  const teaserVisible = !open && teaserTopic !== undefined && teaserOn === pathname;
+  const teaserVisible = !open && teaserOn === pathname;
   // From the prompt: the Web page pre-selects a website, the Contact page goes to the start
   const openFromTeaser = () => {
     reset(teaserTopic === "web" ? "web" : undefined);
@@ -460,13 +478,13 @@ export function Assistant() {
 
   return (
     <>
-      {teaserVisible && teaserTopic && (
+      {teaserVisible && (
         <div className="assistant-msg fixed right-3 bottom-20 z-[60] max-w-[min(17rem,calc(100vw-2rem))] md:right-6 md:bottom-24">
           <button type="button" onClick={openFromTeaser} className="block w-full rounded-2xl rounded-br-md bg-white px-4 py-3 text-left text-ink shadow-xl ring-1 ring-ink/10 transition hover:ring-ink/30 active:scale-[0.98]">
             <span className="block pr-4 text-sm font-semibold">{a.teaser[teaserTopic].title}</span>
             <span className="mt-0.5 block text-xs leading-snug text-muted">{AI_URL ? a.teaser[teaserTopic].ai : a.teaser[teaserTopic].plain}</span>
           </button>
-          <button type="button" onClick={() => setTeaserOn(null)} aria-label={a.teaser.dismiss} title={a.teaser.dismiss} className="absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full bg-ink text-paper shadow-md ring-1 ring-paper/20 transition active:scale-90">
+          <button type="button" onClick={() => { markTeaser(); setTeaserOn(null); }} aria-label={a.teaser.dismiss} title={a.teaser.dismiss} className="absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full bg-ink text-paper shadow-md ring-1 ring-paper/20 transition active:scale-90">
             <Icon name="close" className="size-3.5" />
           </button>
         </div>

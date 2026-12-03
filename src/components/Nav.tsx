@@ -142,7 +142,7 @@ export function Nav() {
             </div>
             <nav aria-label={t.a11y.mainNav} className="relative mt-auto flex flex-col">
               {routes.map((r, i) => (
-                <div key={r.href} className="menu-link" style={{ "--n": i } as React.CSSProperties}>
+                <div key={r.href} className={`menu-link ${r.key === "work" ? "mt-2 border-t border-paper/15 pt-2" : ""}`} style={{ "--n": i } as React.CSSProperties}>
                   <TransitionLink
                     href={r.href}
                     onClick={close}
@@ -151,7 +151,7 @@ export function Nav() {
                       pathname === r.href ? "text-brand" : ""
                     }`}
                   >
-                    {t.nav[r.key]}
+                    {r.key === "work" ? t.nav.allWork : t.nav[r.key]}
                   </TransitionLink>
                 </div>
               ))}

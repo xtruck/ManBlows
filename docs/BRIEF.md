@@ -479,3 +479,10 @@ Rapport complet : `docs/AUDIT.md` (méthode, 24 constats corrigés, constats ouv
 - Aperçu de partage de l'accueil refait (04/12) : collage des quatre métiers (photo, vidéo, design, web) à côté du nom du studio, texte FR/EN conservé. `?v=2` sur l'image pour forcer WhatsApp à la recharger.
 
 - Préchargeur sur téléphone lent (04/12) : le pourcentage restait bloqué à 000 % tant que le script n'arrivait pas (jusqu'à 8 s sur une connexion lente). Un compteur CSS le fait maintenant avancer seul jusqu'à 18 %, puis le script reprend à la même valeur.
+
+## Assistant, Web, photos (04/12)
+
+- Le message flottant « Voulez-vous échanger ? » revient toutes les 10 s sur toutes les pages (visible 5 s, 6 fois par visite, arrêt avec la croix ou à l'ouverture de l'assistant).
+- Page Web : nouveau composeur de site (type + options) dont le brouillon part dans la demande de l'assistant.
+- Les 9 nouvelles photos passent en tête du prisme de l'accueil et de la planche de la page Photo.
+- Menu mobile : « Travaux » devient « Tous les travaux », séparé des quatre métiers.
